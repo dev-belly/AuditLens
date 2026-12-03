@@ -105,6 +105,7 @@ _CJK_FONT_CANDIDATES: tuple[str, ...] = (
     "Noto Sans CJK SC",      # Linux
     "Source Han Sans SC",    # Linux
     "WenQuanYi Zen Hei",     # Linux
+    "Noto Sans CJK JP",      # The first face exposed for some Linux Noto collections
 )
 
 
@@ -120,8 +121,7 @@ def configure_fonts() -> str:
     if chosen is None:
         LOGGER.warning(
             "No CJK font found; Chinese account labels will render as boxes. "
-            "Install one of: %s",
-            ", ".join(_CJK_FONT_CANDIDATES[:4]),
+            "Supported families include Noto Sans CJK, Microsoft YaHei and PingFang SC."
         )
         return plt.rcParams["font.family"][0] if isinstance(plt.rcParams["font.family"], list) else "sans-serif"
 

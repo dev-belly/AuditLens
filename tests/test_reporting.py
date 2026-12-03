@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -22,6 +23,22 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src import reporting
 from src.reporting import detector_overlap
+
+
+@pytest.mark.parametrize(
+    ("available", "expected"),
+    [
+        (["DejaVu Sans", "Noto Sans CJK JP"], "Noto Sans CJK JP"),
+        (["Noto Sans CJK JP", "Noto Sans CJK SC"], "Noto Sans CJK SC"),
+    ],
+)
+def test_configure_fonts_handles_noto_collections(available, expected, monkeypatch):
+    fonts = [SimpleNamespace(name=name) for name in available]
+    monkeypatch.setattr(reporting.font_manager.fontManager, "ttflist", fonts)
+
+    with reporting.plt.rc_context():
+        assert reporting.configure_fonts() == expected
+        assert reporting.plt.rcParams["font.sans-serif"][0] == expected
 
 
 def test_high_risk_extract_orders_equal_scores_consistently(
