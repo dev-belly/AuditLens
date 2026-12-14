@@ -211,6 +211,12 @@ class TestCoerceNumeric:
         assert result["debit_amount"].iloc[0] == pytest.approx(-1_234.56)
         assert result["debit_amount"].iloc[1] == pytest.approx(1_234.56)
 
+    def test_unicode_minus_sign_is_preserved(self) -> None:
+        frame = pd.DataFrame({"debit_amount": ["−1,234.56", "￥−2 000", "－300"]})
+        result = coerce_numeric(frame, ("debit_amount",))
+
+        assert result["debit_amount"].tolist() == pytest.approx([-1_234.56, -2_000.0, -300.0])
+
     def test_unparseable_values_become_missing(self) -> None:
         frame = pd.DataFrame({"debit_amount": ["abc", "100"]})
         result = coerce_numeric(frame, ("debit_amount",))
