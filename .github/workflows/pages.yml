@@ -1,0 +1,62 @@
+name: Publish audit workbench
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/workbench/**"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/workbench/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Check browser JavaScript and fixed sample
+        run: |
+          node --check docs/workbench/workbench.js
+          node --check docs/workbench/data.js
+          node -e "global.window = {}; require('./docs/workbench/data.js'); const d = window.workbenchData; if (!d || d.records.length !== 300 || !d.sources.length) process.exit(1)"
+      - name: Require the complete static bundle
+        run: |
+          test -f docs/workbench/index.html
+          test -f docs/workbench/data.js
+          test -f docs/workbench/workbench.css
+          test -f docs/workbench/workbench.js
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/workbench
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy workbench
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,6 +1,8 @@
 # AuditLens｜从总账异常到可复核的审计底稿
 
-[English](README.md) · [架构与方法](docs/architecture.md) · [查看界面截图](docs/screenshots/01_executive_overview.png)
+[English](README.md) · [在线体验审计工作台](https://dev-belly.github.io/AuditLens/) · [架构与方法](docs/architecture.md) · [查看界面截图](docs/screenshots/01_executive_overview.png)
+
+在线工作台使用固定的合成证据快照，可直接筛选 300 条复核凭证、查看单笔证据、对照两条记录并导出 CSV 或 JSON；无需安装 Python，也不会把账簿数据发送到服务器。
 
 **面对三万笔凭证，先查哪些，为什么查，复核结论如何回到证据？**
 
