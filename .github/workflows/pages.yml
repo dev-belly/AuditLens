@@ -26,10 +26,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Verify generated workbench snapshot
-        run: python docs/workbench/build_data.py --check
-      - name: Check browser JavaScript
-        run: node --check docs/workbench/workbench.js
+      - name: Check browser JavaScript and fixed sample
+        run: |
+          node --check docs/workbench/workbench.js
+          node --check docs/workbench/data.js
+          node -e "global.window = {}; require('./docs/workbench/data.js'); const d = window.workbenchData; if (!d || d.records.length !== 300 || !d.sources.length) process.exit(1)"
       - name: Require the complete static bundle
         run: |
           test -f docs/workbench/index.html
