@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,25 +26,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Check browser JavaScript and fixed sample
+      - name: Check fixed sample
         run: |
-          node --check docs/workbench/workbench.js
-          node --check docs/workbench/data.js
           node -e "global.window = {}; require('./docs/workbench/data.js'); const d = window.workbenchData; if (!d || d.records.length !== 300 || !d.sources.length) process.exit(1)"
-      - name: Require the complete static bundle
+      - name: Stage only the four browser assets
         run: |
-          test -f docs/workbench/index.html
-          test -f docs/workbench/data.js
-          test -f docs/workbench/workbench.css
-          test -f docs/workbench/workbench.js
+          mkdir _site
+          for asset in index.html data.js workbench.js workbench.css; do
+            file="docs/workbench/$asset"
+            test -s "$file"
+            test ! -L "$file"
+            cp "$file" _site/
+          done
+          node --check _site/data.js
+          node --check _site/workbench.js
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: docs/workbench
+          path: _site
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
