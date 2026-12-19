@@ -691,7 +691,7 @@ enforced by `tests/test_reproducibility.py`, not assumed.
 
 | File | Tests | What it pins down |
 |---|---|---|
-| `test_data_cleaning.py` | 105 | Repairs, full-record master integrity, conflicting voucher evidence, nonfinite/overflowing amounts, Unicode minus signs, and staged cleaning publication with failure rollback |
+| `test_data_cleaning.py` | 105 | Repairs, full-record master integrity, conflicting voucher evidence, nonfinite/overflowing amounts, Unicode minus signs and full-width accounting parentheses, and staged cleaning publication with failure rollback |
 | `test_audit_rules.py` | 38 | One class per procedure, plus mixed-size split-cluster regressions and the text-encoded-label fallback in `evaluate()` |
 | `test_benford.py` | 67 | Expected frequencies, MAD bands, χ², the per-bucket z-score, schema stability, and decimal-boundary reconciliation |
 | `test_risk_scoring.py` | 55 | Component scores, the noisy-OR combination, band boundaries, `risk_reasons` wording |

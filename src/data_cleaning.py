@@ -288,7 +288,8 @@ def coerce_numeric(df: pd.DataFrame, columns: tuple[str, ...]) -> pd.DataFrame:
 
     Money columns arriving as text from an ERP export routinely carry thousands
     separators (``1,234.56``), non-breaking spaces and currency symbols, and
-    finance systems write negatives as ``(1,234.56)``. A bare ``pd.to_numeric``
+    finance systems write negatives as ``(1,234.56)`` or ``（1,234.56）``.
+    A bare ``pd.to_numeric``
     turns every one of those into ``NaN``, which the caller then treats as a
     missing amount - so the row is dropped and the population is understated
     without anyone noticing. They are cleaned up first.
@@ -311,11 +312,14 @@ def coerce_numeric(df: pd.DataFrame, columns: tuple[str, ...]) -> pd.DataFrame:
         text = series.astype("string")
         for minus_sign in _UNICODE_MINUS_SIGNS:
             text = text.str.replace(minus_sign, "-", regex=False)
-        # Accounting convention: a bracketed figure is negative.
-        negative = text.str.strip().str.match(r"^\(.*\)$", na=False)
+        # Normalize both widths before the currency filter discards parentheses.
+        text = text.str.replace("（", "(", regex=False).str.replace("）", ")", regex=False)
+        negative = text.str.strip().str.match(r"^\([^()]*\)$", na=False)
+        # Never turn an incomplete or nested sign into a positive voucher.
+        invalid = text.str.contains(r"[()]", na=False) & ~negative
         cleaned = text.str.replace(f"[{_THOUSANDS_NOISE}]", "", regex=True)
         cleaned = cleaned.str.replace(_CURRENCY_NOISE, "", regex=True)
-        cleaned = cleaned.mask(cleaned.str.strip() == "", pd.NA)
+        cleaned = cleaned.mask(invalid | (cleaned.str.strip() == ""), pd.NA)
         converted = pd.to_numeric(cleaned, errors="coerce")
         df[column] = converted.mask(negative, -converted.abs())
     return df
