@@ -205,18 +205,28 @@ class TestCoerceNumeric:
         assert result["debit_amount"].tolist() == pytest.approx([1_234.56] * 4)
 
     def test_accounting_negatives_in_brackets_are_recognised(self) -> None:
-        frame = pd.DataFrame({"debit_amount": ["(1,234.56)", "1,234.56"]})
+        frame = pd.DataFrame(
+            {"debit_amount": ["(1,234.56)", "1,234.56", " （￥2,000） ", "（−300）", "(0）"]}
+        )
         result = coerce_numeric(frame, ("debit_amount",))
 
-        assert result["debit_amount"].iloc[0] == pytest.approx(-1_234.56)
-        assert result["debit_amount"].iloc[1] == pytest.approx(1_234.56)
+        assert result["debit_amount"].tolist() == pytest.approx(
+            [-1_234.56, 1_234.56, -2_000.0, -300.0, 0.0]
+        )
+
+    def test_unicode_minus_sign_is_preserved(self) -> None:
+        frame = pd.DataFrame({"debit_amount": ["−1,234.56", "￥−2 000", "－300"]})
+        result = coerce_numeric(frame, ("debit_amount",))
+
+        assert result["debit_amount"].tolist() == pytest.approx([-1_234.56, -2_000.0, -300.0])
 
     def test_unparseable_values_become_missing(self) -> None:
-        frame = pd.DataFrame({"debit_amount": ["abc", "100"]})
+        frame = pd.DataFrame({"debit_amount": ["abc", "100", "（12", "34)", "((56))", "1(2)"]})
         result = coerce_numeric(frame, ("debit_amount",))
 
         assert pd.isna(result["debit_amount"].iloc[0])
         assert result["debit_amount"].iloc[1] == pytest.approx(100.0)
+        assert result["debit_amount"].iloc[2:].isna().all()
 
     def test_blank_strings_become_missing(self) -> None:
         frame = pd.DataFrame({"debit_amount": ["", "   ", "100"]})
