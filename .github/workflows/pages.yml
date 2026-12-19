@@ -1,0 +1,73 @@
+name: Publish audit workbench
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/workbench/**"
+      - "README.zh-CN.md"
+      - "outputs/reports/review_plan.csv"
+      - "outputs/reports/review_plan_summary.json"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/workbench/**"
+      - "README.zh-CN.md"
+      - "outputs/reports/review_plan.csv"
+      - "outputs/reports/review_plan_summary.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Verify all saved evidence and source checksums
+        run: python3 docs/workbench/build_data.py --check
+      - name: Check fixed sample
+        run: |
+          node -e "global.window = {}; require('./docs/workbench/data.js'); const d = window.workbenchData; if (!d || d.records.length !== 300 || !d.sources.length) process.exit(1)"
+      - name: Stage only the four browser assets
+        run: |
+          mkdir _site
+          for asset in index.html data.js workbench.js workbench.css; do
+            file="docs/workbench/$asset"
+            test -s "$file"
+            test ! -L "$file"
+            cp "$file" _site/
+          done
+          node --check _site/data.js
+          node --check _site/workbench.js
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy workbench
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -29,10 +29,11 @@ runs the pipeline twice on every push and fails if the reports differ.
 
 Explore the 300-voucher review plan by risk, selection route and supplier, then inspect the evidence for a voucher.
 
-[Workbench files](docs/workbench/)
+**[Open the live workbench](https://dev-belly.github.io/AuditLens/)** · [Inspect the workbench files](docs/workbench/)
 
-Open `docs/workbench/index.html` from a checkout to filter, drill into a record, and export CSV or JSON offline.
-Run `python docs/workbench/build_data.py --check` to verify the browser snapshot.
+Filter the fixed 300-voucher review plan, drill into one voucher, compare two records, and export CSV or JSON without installing Python. The site is a static snapshot of synthetic evidence; it sends no ledger data to a server.
+
+For offline use, open `docs/workbench/index.html` from a checkout. Run `python docs/workbench/build_data.py --check` to verify that the published snapshot still matches the repository evidence.
 
 ## What this is, and what it is not
 
