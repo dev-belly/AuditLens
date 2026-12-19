@@ -5,11 +5,17 @@ on:
     branches: [main]
     paths:
       - "docs/workbench/**"
+      - "README.zh-CN.md"
+      - "outputs/reports/review_plan.csv"
+      - "outputs/reports/review_plan_summary.json"
       - ".github/workflows/pages.yml"
   pull_request:
     branches: [main]
     paths:
       - "docs/workbench/**"
+      - "README.zh-CN.md"
+      - "outputs/reports/review_plan.csv"
+      - "outputs/reports/review_plan_summary.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -26,6 +32,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Verify all saved evidence and source checksums
+        run: python3 docs/workbench/build_data.py --check
       - name: Check fixed sample
         run: |
           node -e "global.window = {}; require('./docs/workbench/data.js'); const d = window.workbenchData; if (!d || d.records.length !== 300 || !d.sources.length) process.exit(1)"

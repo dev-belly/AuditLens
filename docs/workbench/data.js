@@ -133,7 +133,7 @@ window.workbenchData = {
     {
       "label": "审计口径与完整应用",
       "url": "https://github.com/dev-belly/AuditLens/blob/main/README.zh-CN.md",
-      "sha256_lf": "7370b55859cd18de2ea18875f9075b05a613b02a6e169557a324c7f1811855de"
+      "sha256_lf": "b354b37d6783a9dd181998a968844caafa9a5390eef941aa7037439598672d24"
     }
   ],
   "records": [
